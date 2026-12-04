@@ -4,6 +4,40 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
+## [0.8.8] — 2026-12-04
+
+Os pontos 2 a 6 do reporte privado sobre a 0.8.2 (o ponto 1 foi corrigido na
+0.8.3). Obrigado a quem o enviou.
+
+### Segurança
+- **`call_any_moodle_wsfunction` podia executar outra função sem confirmação.**
+  Os parâmetros eram juntados ao pedido depois de `wsfunction` e `wstoken`, e
+  substituíam-nos: uma chamada a uma função de leitura, que não pede
+  confirmação, com `{"wsfunction": "core_message_send_instant_messages"}` nos
+  parâmetros, enviava uma mensagem. As chaves `wsfunction`, `wstoken` e
+  `moodlewsrestformat` passam a ser recusadas nos parâmetros, e as do servidor
+  são aplicadas por último. O toolset `raw` continua desligado por omissão.
+- **O token podia seguir um redirecionamento.** Um 307 ou 308 numa chamada REST
+  fazia o `requests` reenviar o corpo, com o `wstoken`, para o anfitrião do
+  `Location`. As chamadas REST deixam de seguir redirecionamentos: um 3xx é
+  um erro que diz só o código e o anfitrião.
+- **Token nos registos do urllib3.** Quando uma ligação caía num download, o
+  aviso «Retrying … after connection broken by …» incluía o URL com
+  `?token=`, e ia para o stderr e para os registos do cliente MCP. Um filtro
+  nos loggers do urllib3 passa a substituir o valor por `***`.
+- **Ações do GitHub fixadas por SHA.** Os workflows, incluindo o que publica no
+  PyPI, usavam as ações por tag (`actions/checkout@v7`), que pode ser movida.
+  Passam a usar o SHA do commit, com a versão em comentário; o Dependabot
+  continua a atualizá-las.
+
+### Alterado
+- **Depois de um login pelo navegador, os fóruns já não são exportados por
+  omissão.** O login sincronizava o painel e exportava todos os fóruns, e
+  conteúdo escrito por terceiros entrava no Vault sem o estudante o pedir. A
+  opção nova `sync_after_login` (`MOODLE_MCP_SYNC_AFTER_LOGIN`) decide:
+  `dashboard` (omissão: painel e notas das UCs), `forums` (o comportamento de
+  antes) ou `off`.
+
 ## [0.8.7] — 2026-11-24
 
 ### Alterado
@@ -384,6 +418,7 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes d
 - `set_moodle_token` valida antes de gravar e não muda o URL de uma instância.
 - As ferramentas que gravam credenciais (`auth`) ficam desligadas por omissão.
 
+[0.8.8]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.4...v0.8.5

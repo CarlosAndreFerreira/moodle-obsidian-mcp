@@ -99,7 +99,7 @@ moodle-mcp --set sync_subdir=Moodle --set instances.utad.url=https://e-learning.
 moodle-mcp --set language=en  # note text in English (default: pt)
 ```
 
-Note options: `language` (`pt`/`en`), `dashboard_name` (default: an existing `Doutoramento - Painel Moodle` note, else `Painel Moodle`/`Moodle Dashboard`), `courses_dir` (default `Unidades Curriculares`), `sync_subdir`.
+Note options: `language` (`pt`/`en`), `dashboard_name` (default: an existing `Doutoramento - Painel Moodle` note, else `Painel Moodle`/`Moodle Dashboard`), `courses_dir` (default `Unidades Curriculares`), `sync_subdir`. After a browser login, `sync_after_login` decides what is written to the vault: `dashboard` (default: dashboard and course notes), `forums` (also exports every forum) or `off`.
 
 ### Scheduled sync
 

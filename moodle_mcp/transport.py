@@ -8,6 +8,8 @@ configurada.
 from __future__ import annotations
 
 import functools
+import logging
+import re
 from typing import Any
 from urllib.parse import unquote, urlparse
 
@@ -75,6 +77,36 @@ def session(retry: bool) -> requests.Session:
     return session
 
 
+#: Valor de um parâmetro de segredo num URL ou corpo (`token=…`, `wstoken=…`, `privatetoken=…`).
+_SECRET_IN_URL = re.compile(r"((?:ws|private)?token=)[^&\s'\")]+", re.IGNORECASE)
+
+
+class _RedactTokens(logging.Filter):
+    """Tira os tokens das mensagens do urllib3 antes de chegarem a um handler.
+
+    Quando uma ligação cai num download, o urllib3 avisa com nível WARNING
+    («Retrying … after connection broken by …: <url>») e o URL tem o token na
+    query. O aviso ia para o stderr e, daí, para os registos do cliente MCP.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            message = record.getMessage()
+        except Exception:  # um registo mal formado não pode parar o pedido
+            return True
+        redacted = _SECRET_IN_URL.sub(r"\1***", message)
+        if redacted != message:
+            record.msg, record.args = redacted, ()
+        return True
+
+
+_REDACT = _RedactTokens()
+# Os filtros de um logger não se aplicam aos filhos: cada logger do urllib3 que
+# regista URLs leva o seu.
+for _name in ("urllib3", "urllib3.connectionpool", "urllib3.util.retry", "urllib3.connection"):
+    logging.getLogger(_name).addFilter(_REDACT)
+
+
 def request(method: str, url: str, *, retry: bool = True, **kwargs: Any) -> requests.Response:
     """Faz um pedido HTTP e converte qualquer falha numa exceção sem segredos.
 
@@ -94,6 +126,14 @@ def request(method: str, url: str, *, retry: bool = True, **kwargs: Any) -> requ
     try:
         response = session(retry).request(method, url, **kwargs)
         response.raise_for_status()
+        if response.is_redirect:
+            # Só acontece com `allow_redirects=False` (chamadas REST): o destino não é
+            # seguido, e o erro diz só o código e o anfitrião, sem o URL completo.
+            where = urlparse(response.headers.get("Location", "")).hostname or "?"
+            raise MoodleRequestError(
+                f"{method.upper()} {urlparse(url).path} falhou: HTTP {response.status_code} "
+                f"(redirecionamento para '{where}' recusado: o token não sai da instância)"
+            )
     except requests.RequestException as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
         detail = f"HTTP {status}" if status else type(exc).__name__
