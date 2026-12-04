@@ -75,6 +75,9 @@ SETTINGS: dict[str, tuple[str, str]] = {
     "language": ("MOODLE_MCP_LANGUAGE", "pt"),
     # Pasta das notas das UCs, dentro da pasta de sincronização.
     "courses_dir": ("MOODLE_MCP_COURSES_DIR", "Unidades Curriculares"),
+    # O que o login pelo navegador faz a seguir: off | dashboard | forums
+    # (dashboard + exportar os fóruns). Ver `token_catcher.post_login_sync`.
+    "sync_after_login": ("MOODLE_MCP_SYNC_AFTER_LOGIN", "dashboard"),
 }
 
 #: Opções secretas, guardadas em `credentials.json` em vez de `config.toml`.

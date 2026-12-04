@@ -227,6 +227,10 @@ def _describe_user(user_id: int, instance: str) -> str:
     return f"{user_id} (nome desconhecido — confirma o id)"
 
 
+#: Chaves que só o servidor define num pedido REST.
+_RESERVED_WS_PARAMS = frozenset({"wstoken", "wsfunction", "moodlewsrestformat"})
+
+
 def _ws_call(
     base_url: str,
     token: str,
@@ -234,22 +238,34 @@ def _ws_call(
     params: dict[str, Any] | None = None,
     method: str = "POST",
 ) -> Any:
-    """Chama uma função REST do Moodle com um URL e um token explícitos."""
-    payload: dict[str, Any] = {
-        "wstoken": token,
-        "wsfunction": wsfunction,
-        "moodlewsrestformat": "json",
-    }
-    if params:
-        payload.update(params)
+    """Chama uma função REST do Moodle com um URL e um token explícitos.
+
+    Raises:
+        ValueError: Se `params` trouxer uma chave reservada (`wstoken`,
+            `wsfunction`, `moodlewsrestformat`).
+    """
+    # Os parâmetros vêm do modelo no `call_any_moodle_wsfunction`. Com `update`, uma
+    # `wsfunction` lá dentro substituía a pedida: a confirmação era decidida para uma
+    # leitura e o Moodle executava uma escrita (p.ex. enviar uma mensagem).
+    reserved = sorted(_RESERVED_WS_PARAMS & {str(key).strip().lower() for key in params or {}})
+    if reserved:
+        raise ValueError(f"Parâmetro reservado não permitido: {', '.join(reserved)}.")
+    payload: dict[str, Any] = dict(params or {})
+    payload.update(wstoken=token, wsfunction=wsfunction, moodlewsrestformat="json")
 
     url = f"{base_url}/webservice/rest/server.php"
     # Só leituras repetem: uma escrita repetida depois de um 502 podia duplicar.
     retry = wsfunction in confirm.TRUSTED_WSFUNCTIONS or bool(confirm.READ_ONLY_WSFUNCTION.search(wsfunction))
+    # Sem redirecionamentos: um 307/308 reenviava o corpo, com o `wstoken`, para o
+    # anfitrião do `Location` (um proxy ou um redirect mal configurado na universidade).
     if method.upper() == "GET":
-        response = transport.request("GET", url, params=payload, timeout=30, retry=retry)
+        response = transport.request(
+            "GET", url, params=payload, timeout=30, retry=retry, allow_redirects=False
+        )
     else:
-        response = transport.request("POST", url, data=payload, timeout=30, retry=retry)
+        response = transport.request(
+            "POST", url, data=payload, timeout=30, retry=retry, allow_redirects=False
+        )
     if wsfunction not in confirm.TRUSTED_WSFUNCTIONS:
         confirm.mark_untrusted_content_seen()
     # Redação de segredos e limpeza de conteúdo escondido no único ponto por

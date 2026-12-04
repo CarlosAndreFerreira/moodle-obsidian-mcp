@@ -97,7 +97,9 @@ moodle-mcp --set language=en  # texto das notas em inglês (omissão: pt)
 
 Opções das notas: `language` (`pt`/`en`), `dashboard_name`, `courses_dir`
 (omissão `Unidades Curriculares`) e `sync_subdir`. Mudar de língua muda o texto
-das notas, não as pastas.
+das notas, não as pastas. Depois de um login pelo navegador, `sync_after_login`
+decide o que é escrito no Vault: `dashboard` (omissão: painel e notas das UCs),
+`forums` (exporta também todos os fóruns) ou `off`.
 
 ### Sincronização agendada
 

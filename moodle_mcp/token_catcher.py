@@ -90,21 +90,35 @@ def handle_url(url: str) -> None:
         site_info = res.get("validation", {}).get("site_info", {})
         user = site_info.get("fullname", "Utilizador")
         instance = str(res.get("instance") or moodle_mcp.DEFAULT_INSTANCE)
-        sync_res = moodle_mcp.sync_dashboard(
-            download_materials=False,
-            export_forums=True,
-            instance=instance,
-        )
+        mode = post_login_sync()
+        synced = "não (sync_after_login=off)"
+        if mode != "off":
+            sync_res = moodle_mcp.sync_dashboard(
+                download_materials=False,
+                export_forums=mode == "forums",
+                instance=instance,
+            )
+            synced = str(sync_res.get("courses_synced", 0))
         # Nem o token nem a sua impressão digital entram no registo.
         config.write_private(
             target,
-            f"[{stamp}] OK\n"
-            f"Instância: {instance}\n"
-            f"Utilizador: {user}\n"
-            f"Disciplinas sincronizadas: {sync_res.get('courses_synced', 0)}\n",
+            f"[{stamp}] OK\nInstância: {instance}\nUtilizador: {user}\nDisciplinas sincronizadas: {synced}\n",
         )
     except Exception as exc:
         config.write_private(target, f"[{stamp}] ERRO: {exc}\n")
+
+
+def post_login_sync() -> str:
+    """O que fazer depois de um login: `off`, `dashboard` (omissão) ou `forums`.
+
+    Até à 0.8.7 o login sincronizava sempre o painel e exportava todos os
+    fóruns: conteúdo escrito por terceiros entrava no Vault sem o estudante o
+    pedir. Por omissão passa a só atualizar o painel e as notas das UCs; a
+    exportação dos fóruns fica a pedido (`forums`), e `off` não escreve nada.
+    Um valor desconhecido conta como `dashboard`.
+    """
+    value = (config.get("sync_after_login") or "dashboard").strip().lower()
+    return value if value in {"off", "dashboard", "forums"} else "dashboard"
 
 
 def _reexec_without_url(url: str) -> None:
