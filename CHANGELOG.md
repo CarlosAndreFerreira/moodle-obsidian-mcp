@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
+## [0.8.9] — 2026-12-17
+
+### Segurança
+- **O upload podia seguir um redirecionamento com o token e o ficheiro.** A
+  0.8.8 deixou de seguir redirecionamentos nas chamadas REST, mas o
+  `upload_file_to_draft` envia para o `upload.php` por outro caminho e ficou de
+  fora: um 307 ou 308 fazia o `requests` reenviar o corpo, com o token e o
+  ficheiro do Vault, para o anfitrião do `Location`. O upload passa a recusar
+  qualquer 3xx com o mesmo erro das chamadas REST (só o código e o anfitrião).
+  Encontrado numa auditoria ao código; não há indício de exploração.
+
 ## [0.8.8] — 2026-12-04
 
 Os pontos 2 a 6 do reporte privado sobre a 0.8.2 (o ponto 1 foi corrigido na
@@ -418,6 +429,7 @@ Os pontos 2 a 6 do reporte privado sobre a 0.8.2 (o ponto 1 foi corrigido na
 - `set_moodle_token` valida antes de gravar e não muda o URL de uma instância.
 - As ferramentas que gravam credenciais (`auth`) ficam desligadas por omissão.
 
+[0.8.9]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.8...v0.8.9
 [0.8.8]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.5...v0.8.6

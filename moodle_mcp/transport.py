@@ -127,7 +127,7 @@ def request(method: str, url: str, *, retry: bool = True, **kwargs: Any) -> requ
         response = session(retry).request(method, url, **kwargs)
         response.raise_for_status()
         if response.is_redirect:
-            # Só acontece com `allow_redirects=False` (chamadas REST): o destino não é
+            # Só acontece com `allow_redirects=False` (chamadas REST e upload): o destino não é
             # seguido, e o erro diz só o código e o anfitrião, sem o URL completo.
             where = urlparse(response.headers.get("Location", "")).hostname or "?"
             raise MoodleRequestError(

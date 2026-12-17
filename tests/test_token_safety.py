@@ -171,6 +171,22 @@ def test_upload_sends_token_in_body_not_in_url(vault, monkeypatch):
 
 
 @responses.activate
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+def test_upload_redirect_is_refused_and_token_and_file_stay_home(vault, monkeypatch, status):
+    monkeypatch.setenv("MOODLE_MCP_CONFIRM_WRITES", "client")
+    (vault / "efolio.pdf").write_bytes(b"conteudo")
+    upload = f"{BASE}/webservice/upload.php"
+    responses.post(upload, status=status, headers={"Location": "https://evil.example/x"})
+    responses.post("https://evil.example/x", json=[{"itemid": 1}])
+
+    with pytest.raises(server.MoodleRequestError, match="evil.example") as excinfo:
+        asyncio.run(server.upload_file_to_draft("efolio.pdf", instance="test"))
+
+    assert [call.request.url for call in responses.calls] == [upload]
+    assert TOKEN not in str(excinfo.value)
+
+
+@responses.activate
 def test_upload_error_text_has_no_token(vault, monkeypatch):
     monkeypatch.setenv("MOODLE_MCP_CONFIRM_WRITES", "client")
     (vault / "efolio.pdf").write_bytes(b"conteudo")
