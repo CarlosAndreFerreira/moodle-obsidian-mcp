@@ -1615,7 +1615,11 @@ async def upload_file_to_draft(
     }
     with path.open("rb") as f:
         files = {"file_1": (path.name, f)}
-        response = transport.request("POST", upload_url, data=fields, files=files, timeout=90, retry=False)
+        # Sem redirecionamentos, como nas chamadas REST: um 307/308 reenviava o corpo,
+        # com o token e o ficheiro do Vault, para o anfitrião do `Location`.
+        response = transport.request(
+            "POST", upload_url, data=fields, files=files, timeout=90, retry=False, allow_redirects=False
+        )
     return sanitize.clean_payload(_redact_secrets(transport.json_body(response)))
 
 
