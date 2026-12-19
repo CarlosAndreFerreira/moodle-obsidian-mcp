@@ -20,6 +20,7 @@ uma variável de ambiente, que só o dono do processo consegue ler. Por isso os
 imports pesados (o servidor inteiro) só acontecem depois dessa troca.
 """
 
+import getpass
 import os
 import sys
 from datetime import datetime
@@ -139,25 +140,68 @@ def _reexec_without_url(url: str) -> None:
         return
 
 
+USAGE = (
+    "Uso: moodle-mcp-token-catcher [moodlemobile://token=...]\n"
+    "Sem argumentos, pede o endereço: cola-o e carrega em Enter."
+)
+
+
+def _read_pasted_url() -> str:
+    """Lê o URL colado pelo utilizador, sem o mostrar nem o pôr na linha de comandos.
+
+    É o plano B para quando o navegador não entrega o `moodlemobile://` ao
+    handler e mostra uma página de erro com o endereço na barra. Colado como
+    argumento, o token ficava no histórico do shell e exigia aspas certas. Num
+    terminal, lê sem eco (`getpass`); com o stdin redirecionado, lê uma linha.
+    """
+    if sys.stdin is None:
+        return ""
+    if sys.stdin.isatty():
+        try:
+            return getpass.getpass(
+                "Cola o endereço moodlemobile://token=... da barra do navegador "
+                "(não aparece no ecrã) e carrega em Enter: "
+            ).strip()
+        except (EOFError, KeyboardInterrupt):
+            return ""
+    return sys.stdin.readline().strip()
+
+
+def _report_last_auth() -> None:
+    """Mostra o resultado gravado em `last_auth.log`, que nunca contém o token."""
+    try:
+        print(log_file().read_text(encoding="utf-8").strip())
+    except OSError:
+        print("Não foi possível ler o resultado do login.", file=sys.stderr)
+
+
 def cli() -> int:
     """Ponto de entrada do handler `moodlemobile://`.
 
     Recebe o URL como primeiro argumento, que é o que o sistema operativo passa
     ao handler registado para o esquema, e passa-o de imediato para uma variável
-    de ambiente (ver o docstring do módulo).
+    de ambiente (ver o docstring do módulo). Sem argumento, pede-o no terminal
+    (ver `_read_pasted_url`) e mostra o resultado no fim.
 
     Returns:
         0 em caso de sucesso, 2 se não vier URL.
 
     """
     url = os.environ.pop(ENV_URL, "")
-    if not url:
-        if len(sys.argv) < 2:
-            print("Uso: moodle-mcp-token-catcher moodlemobile://token=...", file=sys.stderr)
-            return 2
+    if url:
+        handle_url(url)
+        return 0
+    if len(sys.argv) >= 2:
         url = sys.argv[1]
         _reexec_without_url(url)
+        handle_url(url)
+        return 0
+    url = _read_pasted_url()
+    if not url.startswith("moodlemobile://"):
+        print("Não recebi um endereço moodlemobile://.\n" + USAGE, file=sys.stderr)
+        return 2
     handle_url(url)
+    _report_last_auth()
     return 0
 
 

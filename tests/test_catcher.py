@@ -70,6 +70,81 @@ def test_cli_falls_back_when_execve_fails(monkeypatch):
     assert handled == [_url()]
 
 
+# ------------------------------------------------------------------------------
+# Plano B: o endereço colado no terminal, sem argumento
+# ------------------------------------------------------------------------------
+
+
+class _Tty:
+    """stdin de um terminal: `getpass` é que lê, sem eco."""
+
+    def isatty(self):
+        return True
+
+
+def _no_argument(monkeypatch, tmp_path, handled):
+    monkeypatch.delenv(token_catcher.ENV_URL, raising=False)
+    monkeypatch.setattr(sys, "argv", ["moodle-mcp-token-catcher"])
+    monkeypatch.setattr(token_catcher, "handle_url", handled.append)
+    monkeypatch.setattr(token_catcher.os, "execve", lambda *a: pytest.fail("não deve reexecutar"))
+    log = tmp_path / "last_auth.log"
+    log.write_text("[2026-12-19T15:30:00] OK\nUtilizador: Teste\n", encoding="utf-8")
+    monkeypatch.setattr(token_catcher, "log_file", lambda: log)
+
+
+def test_cli_without_argument_reads_the_pasted_url_without_echo(monkeypatch, tmp_path, capsys):
+    handled, prompts = [], []
+    _no_argument(monkeypatch, tmp_path, handled)
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    monkeypatch.setattr(
+        token_catcher.getpass, "getpass", lambda prompt: prompts.append(prompt) or f"  {_url()}\n"
+    )
+
+    assert token_catcher.cli() == 0
+    assert handled == [_url()]
+    assert prompts and FAKE_TOKEN not in prompts[0]
+    out = capsys.readouterr()
+    assert "OK" in out.out
+    assert FAKE_TOKEN not in out.out + out.err
+
+
+def test_cli_without_argument_reads_one_line_from_redirected_stdin(monkeypatch, tmp_path):
+    import io
+
+    handled = []
+    _no_argument(monkeypatch, tmp_path, handled)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(_url() + "\n"))
+
+    assert token_catcher.cli() == 0
+    assert handled == [_url()]
+
+
+@pytest.mark.parametrize("pasted", ["", "COLA_AQUI_O_ENDEREÇO", "https://moodlemobile/token=x"])
+def test_cli_refuses_anything_that_is_not_a_moodlemobile_url(monkeypatch, tmp_path, capsys, pasted):
+    import io
+
+    handled = []
+    _no_argument(monkeypatch, tmp_path, handled)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(pasted + "\n"))
+
+    assert token_catcher.cli() == 2
+    assert handled == []
+    assert "moodlemobile://" in capsys.readouterr().err
+
+
+def test_cli_treats_ctrl_c_at_the_prompt_as_no_url(monkeypatch, tmp_path):
+    handled = []
+    _no_argument(monkeypatch, tmp_path, handled)
+    monkeypatch.setattr(sys, "stdin", _Tty())
+
+    def interrupted(prompt):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(token_catcher.getpass, "getpass", interrupted)
+    assert token_catcher.cli() == 2
+    assert handled == []
+
+
 def test_importing_the_catcher_does_not_load_the_server():
     """Os imports pesados só acontecem depois do execve (janela curta)."""
     code = (
