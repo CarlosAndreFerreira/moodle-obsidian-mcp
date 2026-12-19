@@ -4,7 +4,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
-## [0.8.9] — 2026-12-17
+## [0.8.9] — 2026-12-19
 
 ### Segurança
 - **O upload podia seguir um redirecionamento com o token e o ficheiro.** A
@@ -14,6 +14,16 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes d
   ficheiro do Vault, para o anfitrião do `Location`. O upload passa a recusar
   qualquer 3xx com o mesmo erro das chamadas REST (só o código e o anfitrião).
   Encontrado numa auditoria ao código; não há indício de exploração.
+
+### Adicionado
+- **`moodle-mcp-token-catcher` sem argumentos pede o endereço colado.** Quando o
+  navegador não entrega o `moodlemobile://` ao handler (o Brave mostrou um erro
+  de DNS em vez de o passar ao sistema), o plano B era colar o endereço como
+  argumento, entre aspas: fácil de errar, e o token ficava no histórico do
+  shell. Agora basta correr o comando, colar e carregar em Enter. Num terminal
+  lê sem eco; com o stdin redirecionado, lê uma linha. Recusa o que não comece
+  por `moodlemobile://` e mostra no fim o resultado de `last_auth.log`, que
+  nunca contém o token.
 
 ## [0.8.8] — 2026-12-04
 
