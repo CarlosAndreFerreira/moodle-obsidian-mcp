@@ -153,7 +153,7 @@ Unnamed `MOODLE_URL` / `MOODLE_TOKEN` still work as the default instance, but on
 
 ## Client setup
 
-**Claude Code plugin.** The repository is also a plugin marketplace. The `moodle-obsidian` plugin starts the server with `uvx`, asks for your vault folder and note language, and adds a weekly-review skill:
+**Claude Code plugin.** The repository is also a plugin marketplace. The `moodle-obsidian` plugin starts the server with `uv run` from a lockfile (it needs `uv` and Python 3.11+), asks for your vault folder and note language, and adds a weekly-review skill:
 
 ```text
 /plugin install moodle-obsidian --marketplace CarlosAndreFerreira/moodle-obsidian-mcp
@@ -220,11 +220,17 @@ pytest
 
 The test suite covers token safety (credential confinement, cross-host refusal), prompt-injection sanitisation, resilience and robustness, plus Hypothesis property tests for file names, URL validation and content sanitisation. The base modules (`config`, `confirm`, `login`, `sanitize`, `transport`, `vault`) are type-checked with strict mypy flags. CI runs lint, mypy, `uv lock --check` and tests on Linux, Windows and macOS (Python 3.11–3.13), plus `pip-audit`.
 
-Releases are published to PyPI from a `vX.Y.Z` tag via trusted publishing (no stored token) with provenance attestations: bump the version in `pyproject.toml` and `moodle_mcp/__init__.py`, add a [CHANGELOG](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/CHANGELOG.md) entry, merge, push the tag and approve the `pypi` deployment.
+Releases are published to PyPI from a `vX.Y.Z` tag via trusted publishing (no stored token) with provenance attestations: bump the version in `pyproject.toml` and `moodle_mcp/__init__.py`, add a [CHANGELOG](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/CHANGELOG.md) entry, merge, push the tag and approve the `pypi` deployment. The same workflow then publishes `server.json` to the MCP Registry.
+
+The Claude plugin pins a version that is already on PyPI, so it is updated in a second step, after the release: run `python tools/bump_plugin.py X.Y.Z`, commit and merge.
 
 ## Security
 
 Report vulnerabilities privately as described in [SECURITY.md](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/SECURITY.md) — never in public issues or group chats.
+
+## Privacy
+
+Everything runs on your computer and nothing is sent to the author. [PRIVACY.md](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/PRIVACY.md) says what is read, where it goes and how to delete it.
 
 ## License
 

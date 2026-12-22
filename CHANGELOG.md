@@ -4,6 +4,31 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
+## [Por publicar]
+
+### Corrigido
+- **`add_submission_comment` pedia o ID errado.** O parâmetro `context_id` pedia
+  o ID de contexto, mas o valor é enviado como `instanceid` de um contexto
+  `module`, onde o Moodle espera o `cmid`. O parâmetro passa a chamar-se `cmid`.
+- O servidor anuncia a sua versão no `serverInfo`, e não a do SDK do MCP.
+- Um teste de propriedades falhava de vez em quando com U+E0000, que a limpeza
+  remove de propósito.
+
+### Alterado
+- **`get_site_info` já não devolve a lista de funções da API**, que era cerca de
+  90% da resposta. Passa a indicar só quantas são, em `functions_count`; a lista
+  completa vem com `include_functions=True`.
+- **O plugin do Claude arranca com `uv run` e um `uv.lock`**, com versões e
+  hashes fixos de todas as dependências, em vez de `uvx`. O diretório da
+  Anthropic deixou de aceitar `uvx <pacote>==<versão>`. Passa a ser preciso ter
+  o Python 3.11 ou mais recente instalado.
+
+### Adicionado
+- Política de privacidade (`PRIVACY.md`), exemplos de uso, requisitos e
+  resolução de problemas no README do plugin.
+- O workflow de release publica também no MCP Registry, com OIDC.
+- `tools/bump_plugin.py` atualiza a versão que o plugin corre.
+
 ## [0.8.9] — 2026-12-19
 
 ### Segurança

@@ -1,6 +1,6 @@
 """Servidor MCP para Moodle com sincronização para o Obsidian.
 
-Expõe 32 ferramentas agrupadas em toolsets (ver `TOOLSETS` no fim do ficheiro)
+Expõe 33 ferramentas agrupadas em toolsets (ver `TOOLSETS` no fim do ficheiro)
 para consultar disciplinas, notas, trabalhos e fóruns, e para sincronizar tudo
 isso em Markdown dentro de um Vault do Obsidian.
 
@@ -66,6 +66,8 @@ except ImportError:  # pragma: no cover
     fitz = None  # type: ignore[assignment]
 
 mcp = FastMCP("Moodle & Obsidian MCP Server")
+# O FastMCP não aceita a versão no construtor e, sem ela, o `serverInfo` anuncia a do SDK.
+mcp._mcp_server.version = __version__
 
 
 #: Nome da instância usada quando a ferramenta não recebe outra. Resolvido no
@@ -757,10 +759,25 @@ async def call_any_moodle_wsfunction(
     )
 )
 def get_site_info(
+    include_functions: Annotated[
+        bool,
+        Field(
+            description=(
+                "True junta a lista completa das funções da API ativas (centenas de entradas); "
+                "só serve para diagnóstico. False devolve apenas quantas são, em `functions_count`."
+            )
+        ),
+    ] = False,
     instance: Inst = DEFAULT_INSTANCE,
 ):
-    """Obtém informação do site Moodle, versão, funções ativas na API e dados do aluno autenticado."""
-    return _moodle_call("core_webservice_get_site_info", instance=instance)
+    """Obtém informação do site Moodle, a versão e os dados do aluno autenticado."""
+    info = _moodle_call("core_webservice_get_site_info", instance=instance)
+    if include_functions or not isinstance(info, dict) or "functions" not in info:
+        return info
+    # A lista é ~90% da resposta (dezenas de milhares de caracteres) e não interessa ao aluno.
+    summary = {key: value for key, value in info.items() if key != "functions"}
+    summary["functions_count"] = len(info["functions"] or [])
+    return summary
 
 
 @mcp.tool(
@@ -1698,7 +1715,10 @@ async def save_assignment_submission(
     )
 )
 async def add_submission_comment(
-    context_id: Annotated[int, Field(description="ID de contexto do módulo do trabalho no Moodle.")],
+    cmid: Annotated[
+        int,
+        Field(description="ID do módulo do trabalho (campo `cmid` de get_assignments), NÃO o `id`."),
+    ],
     item_id: Annotated[int, Field(description="ID do item a comentar (normalmente o id da submissão).")],
     content: Annotated[str, Field(description="Texto do comentário.")],
     area: Annotated[
@@ -1709,19 +1729,20 @@ async def add_submission_comment(
 ):
     """
     Adiciona um comentário oficial num trabalho/submissão (ex.: observação para o professor na entrega de um e-fólio).
-    `context_id`: contextid do módulo do trabalho (`cmid` context).
+    `cmid`: ID do módulo do trabalho (campo `cmid` de `get_assignments`).
     `item_id`: ID da submissão (`submission.id` obtido em `get_assignment_submission`).
     """
     await confirm.require_confirmation(
         ctx,
         "Publicar um comentário numa submissão",
-        {"Instância": instance, "Contexto": context_id, "Item": item_id, "Comentário": content},
+        {"Instância": instance, "Trabalho (cmid)": cmid, "Item": item_id, "Comentário": content},
     )
     return _moodle_call(
         "core_comment_add_comments",
         {
             "comments[0][contextlevel]": "module",
-            "comments[0][instanceid]": context_id,
+            # Com `contextlevel=module`, o Moodle espera aqui o cmid e não o id de contexto.
+            "comments[0][instanceid]": cmid,
             "comments[0][component]": "assignsubmission_comments",
             "comments[0][content]": content,
             "comments[0][itemid]": item_id,

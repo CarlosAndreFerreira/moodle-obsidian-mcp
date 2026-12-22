@@ -71,6 +71,7 @@ include = [
   "README.md",
   "CHANGELOG.md",
   "SECURITY.md",
+  "PRIVACY.md",
   "server.json",
   "LICENSE",
   ".env.example",

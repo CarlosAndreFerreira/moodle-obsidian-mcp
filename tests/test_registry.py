@@ -44,15 +44,44 @@ def _plugin():
     return manifest, servers
 
 
-def test_claude_plugin_pins_the_released_version():
-    # A validação do diretório da Anthropic recusa um `uvx` sem versão exata, e o
-    # plugin tem de correr a versão que acabou de ser publicada.
-    manifest, servers = _plugin()
-    version = moodle_mcp.__version__
-    assert manifest["version"] == version
-    assert servers["moodle"]["command"] == "uvx"
-    # Só `uvx <pacote>==<versão>`: o diretório recusa `[pdf]` (lido como glob) e outras opções.
-    assert servers["moodle"]["args"] == [f"moodle-obsidian-mcp=={version}"]
+def _numbers(version):
+    return tuple(map(int, version.split(".")))
+
+
+def test_claude_plugin_runs_one_locked_version():
+    # O lockfile só pode fixar uma versão já publicada no PyPI, por isso o plugin
+    # pode estar atrás do servidor durante uma release, mas nunca à frente.
+    manifest, _ = _plugin()
+    version = manifest["version"]
+    project = tomllib.loads((ROOT / "plugin" / "pyproject.toml").read_text(encoding="utf-8"))
+    lock = tomllib.loads((ROOT / "plugin" / "uv.lock").read_text(encoding="utf-8"))
+    locked = {p["name"]: p for p in lock["package"]}
+    assert project["project"]["version"] == version
+    assert project["project"]["dependencies"] == [f"moodle-obsidian-mcp=={version}"]
+    assert locked["moodle-obsidian-mcp"]["version"] == version
+    assert _numbers(version) <= _numbers(moodle_mcp.__version__)
+
+
+def test_claude_plugin_follows_the_directory_rules_for_python():
+    # https://claude.com/docs/plugins/pre-submission-checklist#pin-the-packages-a-plugin-installs
+    _, servers = _plugin()
+    root = "${CLAUDE_PLUGIN_ROOT}"
+    assert servers["moodle"]["command"] == "uv"
+    assert servers["moodle"]["args"] == [
+        *("run", "--directory", root, "--project", root),
+        *("--frozen", "--isolated", "--no-dev", "--no-build", "--no-config", "--no-python-downloads"),
+        f"{root}/server.py",
+    ]
+    assert (ROOT / "plugin" / "server.py").is_file()
+    project = tomllib.loads((ROOT / "plugin" / "pyproject.toml").read_text(encoding="utf-8"))
+    assert set(project) == {"project"} and "dynamic" not in project["project"]
+    lockfile = ROOT / "plugin" / "uv.lock"
+    assert lockfile.stat().st_size < 256 * 1024
+    for package in tomllib.loads(lockfile.read_text(encoding="utf-8"))["package"]:
+        if package["source"] == {"virtual": "."}:
+            continue
+        assert package["source"] == {"registry": "https://pypi.org/simple"}, package["name"]
+        assert package.get("wheels"), package["name"]
 
 
 def test_claude_plugin_only_references_declared_options():

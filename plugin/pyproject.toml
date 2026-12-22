@@ -1,0 +1,6 @@
+[project]
+name = "moodle-obsidian-plugin"
+version = "0.8.9"
+description = "Pinned dependencies of the Moodle + Obsidian plugin for Claude"
+requires-python = ">=3.11"
+dependencies = ["moodle-obsidian-mcp==0.8.9"]
