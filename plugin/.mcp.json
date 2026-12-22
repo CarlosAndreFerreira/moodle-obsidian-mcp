@@ -1,9 +1,20 @@
 {
   "mcpServers": {
     "moodle": {
-      "command": "uvx",
+      "command": "uv",
       "args": [
-        "moodle-obsidian-mcp==0.8.9"
+        "run",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--frozen",
+        "--isolated",
+        "--no-dev",
+        "--no-build",
+        "--no-config",
+        "--no-python-downloads",
+        "${CLAUDE_PLUGIN_ROOT}/server.py"
       ],
       "env": {
         "CLAUDE_PLUGIN_OPTION_VAULT_DIR": "${user_config.vault_dir}",

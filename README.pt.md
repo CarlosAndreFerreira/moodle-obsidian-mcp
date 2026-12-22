@@ -279,7 +279,7 @@ ferramentas de escrita continuam desligadas por omissão.
 
 ### Configuração nos clientes
 
-**Plugin do Claude Code.** O repositório também é um *marketplace* de plugins. O plugin `moodle-obsidian` arranca o servidor com `uvx`, pede a pasta do Vault e a língua das notas, e acrescenta uma *skill* de revisão semanal:
+**Plugin do Claude Code.** O repositório também é um *marketplace* de plugins. O plugin `moodle-obsidian` arranca o servidor com `uv run` a partir de um lockfile (precisa do `uv` e do Python 3.11 ou mais recente), pede a pasta do Vault e a língua das notas, e acrescenta uma *skill* de revisão semanal:
 
 ```text
 /plugin install moodle-obsidian --marketplace CarlosAndreFerreira/moodle-obsidian-mcp
@@ -343,6 +343,9 @@ MIT — ver [LICENSE](LICENSE). O extra `[pdf]` instala o PyMuPDF, que é
 Sem o extra, o servidor funciona e apenas não gera o `.md` acompanhante dos PDFs.
 
 ## 🔒 Segurança e Privacidade
+
+Tudo corre no teu computador e nada é enviado ao autor. A [política de privacidade](PRIVACY.md)
+(em inglês) diz o que é lido, para onde vai e como apagar.
 
 Para reportar uma vulnerabilidade, ver [SECURITY.md](SECURITY.md) (canal privado,
 nunca issues públicas). As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).

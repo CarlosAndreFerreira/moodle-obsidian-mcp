@@ -100,8 +100,13 @@ def test_strip_invisible_leaves_no_format_characters(text):
     assert not any(0xE0000 <= ord(char) <= 0xE007F for char in result)
 
 
+#: O bloco «tags» é removido por inteiro, incluindo os códigos por atribuir
+#: (categoria `Cn`, p.ex. U+E0000), que excluir só `Cf` e `Mn` deixava passar.
+_TAG_BLOCK = "".join(map(chr, range(0xE0000, 0xE0080)))
+
+
 @SETTINGS
-@given(st.text(alphabet=st.characters(exclude_categories=["Cf", "Mn"])))
+@given(st.text(alphabet=st.characters(exclude_categories=["Cf", "Mn"], exclude_characters=_TAG_BLOCK)))
 def test_strip_invisible_is_identity_on_visible_text(text):
     assert sanitize.strip_invisible(text) == text
 
