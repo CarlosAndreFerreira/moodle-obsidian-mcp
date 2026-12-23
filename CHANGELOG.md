@@ -1,7 +1,7 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
-o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
+o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
 ## [0.8.10] — 2026-12-23
@@ -477,9 +477,9 @@ Os pontos 2 a 6 do reporte privado sobre a 0.8.2 (o ponto 1 foi corrigido na
 [0.8.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.2.1...v0.3.0
-[0.2.1]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.2.0...v0.2.1
+[0.7.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/e45332907575...v0.7.0
+[0.6.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/6d975072b8c4...e45332907575
+[0.5.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/bb10422330e3...6d975072b8c4
+[0.4.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/2d88b09d6d75...bb10422330e3
+[0.3.0]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/6230b61b2bb5...2d88b09d6d75
+[0.2.1]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/e645eb308ff9...6230b61b2bb5
