@@ -104,16 +104,13 @@ An assistant with terminal access could run `moodle-mcp --set confirm_writes=cli
 
 ## It didn't work
 
-**The write tools don't appear.** Restart the client first. If they are still missing, look for `--tools` or `MOODLE_MCP_TOOLS` in the client's own configuration, because they win over `--set`:
+**The write tools don't appear.** Restart the client first. If they are still missing, look for `--tools` or `MOODLE_MCP_TOOLS` in the client's own configuration, because they win over `--set`. The first one found counts:
 
-```mermaid
-flowchart LR
-    accTitle: Which tools setting wins
-    accDescr: The --tools argument wins over the MOODLE_MCP_TOOLS variable, which wins over config.toml.
-    A["--tools<br/>in the client's args"] -- wins over --> B["MOODLE_MCP_TOOLS<br/>in the client's env"] -- wins over --> C["config.toml<br/>moodle-mcp --set"]
-```
+1. `--tools` in the client's `args`
+2. `MOODLE_MCP_TOOLS` in the client's `env`
+3. `config.toml`, which is what `moodle-mcp --set` changes
 
-In that case, add `write` there:
+If yours is one of the first two, add `write` there:
 
 ```json
 "args": ["--tools", "core,obsidian,write"]
