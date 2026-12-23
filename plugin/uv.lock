@@ -3,14 +3,14 @@ revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform != 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.14' and sys_platform == 'win32'",
-    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.14' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version < '3.11.5' and sys_platform != 'win32'",
 ]
 
@@ -515,7 +515,7 @@ wheels = [
 
 [[package]]
 name = "moodle-obsidian-mcp"
-version = "0.8.9"
+version = "0.8.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -524,21 +524,21 @@ dependencies = [
     { name = "platformdirs" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0e/8c/df33e62b1a0c86f2b30de80e8535512bf3167da3770219449fb175ce82e3/moodle_obsidian_mcp-0.8.9.tar.gz", hash = "sha256:72a345ca5e5218a75d8595e23a8c5b9a6d4875fa558d6b44ce69febbba30eb23", size = 147502, upload-time = "2026-12-19T15:46:31.577Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/ee/dfb2744dd17c239d89d55357728f1787e8df57734a8d8b691bf05c344980/moodle_obsidian_mcp-0.8.10.tar.gz", hash = "sha256:b60a5afc39a13d91e405e10dff29b5bd685974c4680f75dc95482bea94a42646", size = 151928, upload-time = "2026-12-23T09:21:31.136Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/8c/9b8773ba3475782ef21be6751f4854b85724b3287e94357fea40638d030d/moodle_obsidian_mcp-0.8.9-py3-none-any.whl", hash = "sha256:6f99eb1a2f1d3d66f5588ae6debc93075034d68eaa88e3bf3c606c1d19cc85ca", size = 102334, upload-time = "2026-12-19T15:46:30.235Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/f4/71eee7f918131e35ef01009225982d153bc2823a37459f6dec39aa7cce31/moodle_obsidian_mcp-0.8.10-py3-none-any.whl", hash = "sha256:022bdf77b6ed428cdcb14352a2a9eb4857bd77062e4266ce5d372e627ad430ab", size = 102863, upload-time = "2026-12-23T09:21:30.044Z" },
 ]
 
 [[package]]
 name = "moodle-obsidian-plugin"
-version = "0.8.9"
+version = "0.8.10"
 source = { virtual = "." }
 dependencies = [
     { name = "moodle-obsidian-mcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "moodle-obsidian-mcp", specifier = "==0.8.9" }]
+requires-dist = [{ name = "moodle-obsidian-mcp", specifier = "==0.8.10" }]
 
 [[package]]
 name = "platformdirs"
@@ -961,9 +961,9 @@ version = "4.1.6"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
-    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform != 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.14' and sys_platform == 'win32'",
