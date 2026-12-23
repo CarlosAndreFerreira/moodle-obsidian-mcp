@@ -1,3 +1,5 @@
+![moodle-mcp: um capelo sobre uma lista de tarefas, ao lado de um conjunto de notas ligadas](docs/images/header.svg)
+
 # 🎓 Moodle-Obsidian Doctoral MCP & SSO Auto-Token Suite
 
 🇬🇧 [English version](README.md)
