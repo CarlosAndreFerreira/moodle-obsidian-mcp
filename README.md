@@ -178,20 +178,37 @@ If the client doesn't inherit your shell's `PATH`, use the absolute path of `moo
 }
 ```
 
-**opencode** (`opencode.json`):
+**opencode**:
+
+```bash
+opencode mcp add moodle --global --env MOODLE_URL=https://your-moodle.example.edu -- moodle-mcp --tools core,obsidian
+```
+
+This writes the following to `opencode.json`:
 
 ```json
 {
   "mcp": {
-    "moodle": {
-      "type": "local",
-      "command": ["moodle-mcp", "--tools", "core,obsidian"],
-      "environment": { "MOODLE_URL": "https://your-moodle.example.edu" },
-      "enabled": true
+    "servers": {
+      "moodle": {
+        "type": "local",
+        "command": ["moodle-mcp", "--tools", "core,obsidian"],
+        "environment": { "MOODLE_URL": "https://your-moodle.example.edu" }
+      }
     }
   }
 }
 ```
+
+On opencode 1, put `moodle` directly under `mcp`, without `servers`. opencode 2 still reads that form.
+
+**Antigravity**:
+
+```bash
+agy mcp add --env MOODLE_URL=https://your-moodle.example.edu moodle moodle-mcp --tools core,obsidian
+```
+
+This writes to `~/.gemini/config/mcp_config.json`, which uses the same `mcpServers` format as Claude.
 
 ## Browser login (SSO)
 

@@ -302,20 +302,37 @@ O login no Moodle continua a ser feito uma vez com `moodle-mcp --login`.
 }
 ```
 
-**opencode** (`opencode.json`; chave `mcp`, `command` como array, `environment`):
+**opencode**:
+
+```bash
+opencode mcp add moodle --global --env MOODLE_URL=https://elearning.uab.pt -- moodle-mcp --tools core,obsidian
+```
+
+O comando escreve isto no `opencode.json`:
 
 ```json
 {
   "mcp": {
-    "moodle": {
-      "type": "local",
-      "command": ["moodle-mcp", "--tools", "core,obsidian"],
-      "environment": { "MOODLE_URL": "https://elearning.uab.pt" },
-      "enabled": true
+    "servers": {
+      "moodle": {
+        "type": "local",
+        "command": ["moodle-mcp", "--tools", "core,obsidian"],
+        "environment": { "MOODLE_URL": "https://elearning.uab.pt" }
+      }
     }
   }
 }
 ```
+
+No opencode 1, põe `moodle` diretamente em `mcp`, sem `servers`. O opencode 2 continua a ler essa forma.
+
+**Antigravity**:
+
+```bash
+agy mcp add --env MOODLE_URL=https://elearning.uab.pt moodle moodle-mcp --tools core,obsidian
+```
+
+O comando escreve em `~/.gemini/config/mcp_config.json`, que usa o mesmo formato `mcpServers` do Claude.
 
 ### Autenticação via Browser (1 clique)
 1. Faz login normalmente no Moodle da tua universidade no navegador.
