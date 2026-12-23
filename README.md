@@ -1,3 +1,5 @@
+![moodle-mcp: a graduation cap on a checklist, beside a set of linked notes](https://raw.githubusercontent.com/CarlosAndreFerreira/moodle-obsidian-mcp/main/docs/images/header.svg)
+
 # moodle-mcp
 
 [![PyPI](https://img.shields.io/pypi/v/moodle-obsidian-mcp)](https://pypi.org/project/moodle-obsidian-mcp/)
