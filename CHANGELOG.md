@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
+## [Por publicar]
+
+### Adicionado
+- O workflow de release cria a release no GitHub com as notas do CHANGELOG.
+
 ## [0.8.10] — 2026-12-23
 
 ### Corrigido
