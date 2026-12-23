@@ -194,6 +194,17 @@ lê do Moodle e escreve apenas no Vault local; para as activar é preciso
 `--tools ...,write`, e o servidor registra um aviso no arranque quando estão
 ligadas. O mesmo vale para `raw`, que expõe a API de Web Services por inteiro.
 
+```bash
+moodle-mcp --set tools=core,grades,forums,obsidian,write   # ligar
+moodle-mcp --set tools=                                    # desligar (volta à omissão)
+```
+
+Reinicia o cliente MCP depois de qualquer dos comandos, e corre-os tu, não o
+assistente. Um `--tools` ou `MOODLE_MCP_TOOLS` na configuração do cliente ganha
+ao `--set`; nesse caso, acrescenta `write` aí.
+
+📖 **[Guia passo a passo, com diagramas e exemplos](docs/write-access.pt.md)**
+
 Das 22 ferramentas da omissão, 18 estão marcadas como `readOnlyHint`, pelo que
 um cliente as pode auto-aprovar sem auto-aprovar nada irreversível.
 
@@ -261,7 +272,7 @@ servidor e não dependem do modelo:
   expressões inline do Dataview e comandos do Templater ficam desativados, e
   imagens remotas passam a links (não carregam sozinhas, logo não rastreiam).
 * **Cada ação no Moodle pede confirmação ao utilizador**, pelo servidor
-  (elicitation do MCP), com o destinatário e o texto exatos — também quando o
+  (elicitation do MCP), com o que vai ser enviado — também quando o
   cliente está configurado para aprovar tudo. Recusar, ou um cliente sem
   elicitation, bloqueia a ação.
 
