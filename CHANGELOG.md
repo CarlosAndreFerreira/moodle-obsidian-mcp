@@ -9,6 +9,11 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/) (ante
 ### Adicionado
 - O workflow de release cria a release no GitHub com as notas do CHANGELOG.
 
+### Corrigido
+- A confirmação de uma entrega mostra os nomes do trabalho, da disciplina e dos
+  ficheiros, lidos do Moodle, em vez de só números. Os comentários em trabalhos
+  passam a mostrar o nome do trabalho, e os posts de fórum os nomes dos anexos.
+
 ## [0.8.10] — 2026-12-23
 
 ### Corrigido
