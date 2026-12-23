@@ -42,7 +42,7 @@ In Claude Code you can also install it straight from the repository:
 - **Runs** `server.py` with `uv run`, which downloads `moodle-obsidian-mcp` and its dependencies from PyPI the first time, at the exact versions and hashes in `uv.lock`, and runs the server locally over stdio. The plugin runs it without the optional `[pdf]` extra (PyMuPDF, AGPL): downloaded PDFs are saved, but not converted to searchable Markdown notes. For that, install the command-line tool with `[pdf]` (step 2) and use it as your MCP server instead.
 - **Sends** requests only to the Moodle address you configured, with your token. There is no telemetry and no other server. What the tools return goes to Claude, as in any conversation. See the [privacy policy](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/PRIVACY.md).
 - **Writes** only inside the vault folder you chose (notes, the `.ics` calendar, downloaded course materials, and a `.moodle-mcp/` state folder).
-- **Read-only by default.** Tools that act on Moodle (submitting, posting, messaging) are off unless you enable the `write` toolset, and even then each action asks for your confirmation.
+- **Read-only by default.** Tools that act on Moodle (submitting, posting, messaging) are off unless you enable the `write` toolset, and even then each action asks for your confirmation. See [how to turn it on](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/docs/write-access.md).
 
 ## Troubleshooting
 

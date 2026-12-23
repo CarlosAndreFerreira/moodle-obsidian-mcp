@@ -25,7 +25,7 @@ Most MCP servers for third-party platforms pipe untrusted content straight into 
 - **Prompt-injection defenses on the server side** (OWASP LLM01), not delegated to the model:
   - hidden content is stripped from every Moodle response — `display:none`, `font-size:0`, `hidden`, HTML comments, Unicode tag characters, zero-width and bidi control characters — so the model reads what the student sees;
   - notes written to the vault can't execute anything: `dataviewjs`/`dataview` blocks, inline Dataview and Templater commands are neutralised, remote images become links (no tracking pixels);
-  - every Moodle write requires **user confirmation via MCP elicitation**, showing the exact recipient and text — even when the client is set to auto-approve.
+  - every Moodle write requires **user confirmation via MCP elicitation**, showing what will be sent — even when the client is set to auto-approve.
 - **Token confinement.** Credentials never appear in tool responses. The token is only ever attached to `pluginfile.php` URLs on the configured instance; any other host is refused before a request is made. Tools that can overwrite credentials are off by default, so a malicious forum post can't swap your token.
 - **Context-budget aware.** The full tool set costs ~9,700 tokens per request; selectable toolsets cut that to ~1,750–5,500.
 
@@ -138,6 +138,17 @@ Unnamed `MOODLE_URL` / `MOODLE_TOKEN` still work as the default instance, but on
 | `core` | 8 | ~1,750 | no |
 
 `core` is always included. `write` and `raw` log a warning at startup. `auth` (tools that store credentials) is off by default; even when on, `set_moodle_token` validates the token, accepts only `https://` URLs and won't change an existing instance's URL.
+
+### Turning on write access
+
+```bash
+moodle-mcp --set tools=core,grades,forums,obsidian,write   # on
+moodle-mcp --set tools=                                    # off (back to the default)
+```
+
+Restart your MCP client after either command. Run them yourself rather than through the assistant. A `--tools` or `MOODLE_MCP_TOOLS` in the client's configuration wins over `--set`; in that case add `write` there.
+
+📖 **[Step-by-step guide with diagrams and examples](https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/blob/main/docs/write-access.md)**
 
 ### Write confirmation
 
