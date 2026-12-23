@@ -84,13 +84,13 @@ sequenceDiagram
 | `send_instant_message` | Sends a private message | Recipient's name and text |
 | `reply_to_forum_post` | Replies in a forum, visible to the class | Post ID, subject and text |
 | `create_forum_discussion` | Starts a forum topic, visible to the class | Forum ID, group, subject and text |
-| `add_submission_comment` | Comments on a submission | Assignment and item IDs, and text |
+| `add_submission_comment` | Comments on a submission | Assignment name, item ID and text |
 | `upload_file_to_draft` | Uploads a vault file to your draft area | File name |
-| `save_assignment_submission` | Saves a draft, or submits it **for good** | Whether the title says `ENTREGAR DEFINITIVAMENTE` (submit for good) |
+| `save_assignment_submission` | Saves a draft, or submits it **for good** | Assignment, course and file names, and whether the title says `ENTREGAR DEFINITIVAMENTE` (submit for good) |
 | `toggle_activity_completion` | Marks an activity as done or not done | Activity ID |
 
 > [!WARNING]
-> When you submit an assignment, the confirmation shows ID numbers, not the assignment or file names. Save a draft first, check it on the Moodle website and submit it there.
+> Submitting for good can't be undone. Refuse if a name is wrong or shows `⚠️`, which means the server couldn't confirm it. Version 0.8.10 and earlier show only ID numbers: save a draft with those and submit it on the Moodle website.
 
 ## Confirmation modes
 

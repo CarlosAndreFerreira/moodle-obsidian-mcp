@@ -229,6 +229,64 @@ def _describe_user(user_id: int, instance: str) -> str:
     return f"{user_id} (nome desconhecido — confirma o id)"
 
 
+def _one_line(name: Any) -> str:
+    """Põe um nome vindo do Moodle numa só linha, para não imitar outras linhas do pedido."""
+    return " ".join(str(name).split())
+
+
+def _describe_assignment(value: int, instance: str, key: str = "id") -> str:
+    """Devolve `"<trabalho> — <disciplina> (<key> <value>)"` para o pedido de confirmação.
+
+    Args:
+        value: O id do trabalho.
+        instance: Nome da instância Moodle.
+        key: O campo onde procurar `value`: `id` ou `cmid`.
+    """
+    try:
+        found = _moodle_call("mod_assign_get_assignments", instance=instance, for_model=False)
+        for course in found["courses"]:
+            for assignment in course["assignments"]:
+                if assignment.get(key) == value:
+                    name, course_name = _one_line(assignment["name"]), _one_line(course["fullname"])
+                    return f"{name} — {course_name} ({key} {value})"
+    except Exception:  # o nome é informativo; a confirmação continua sem ele
+        logger.debug("Nome do trabalho indisponível para a confirmação.", exc_info=True)
+    return f"⚠️ nome desconhecido, confirma o {key} {value}"
+
+
+def _describe_draft(item_id: int, instance: str) -> str:
+    """Devolve os nomes dos ficheiros de um rascunho para o pedido de confirmação.
+
+    São lidos do Moodle, e não do que o modelo diz ter enviado: um rascunho
+    reutilizado pode ter mais ficheiros do que os desta sessão.
+    """
+    if not item_id:
+        return "(nenhum)"
+    try:
+        found = _moodle_call(
+            "core_files_get_files",
+            {
+                "contextid": -1,  # o contexto vem de `contextlevel` e `instanceid`
+                "contextlevel": "user",
+                "instanceid": _get_current_user_id(instance=instance),
+                "component": "user",
+                "filearea": "draft",
+                "itemid": item_id,
+                "filepath": "/",
+                "filename": "",
+            },
+            instance=instance,
+            for_model=False,
+        )
+        names = [_one_line(file["filename"]) + ("/" if file.get("isdir") else "") for file in found["files"]]
+    except Exception:  # os nomes são informativos; a confirmação continua sem eles
+        logger.debug("Ficheiros do rascunho indisponíveis para a confirmação.", exc_info=True)
+        return f"⚠️ nomes desconhecidos, confirma o rascunho {item_id}"
+    if not names:
+        return f"⚠️ nenhum ficheiro no rascunho {item_id}"
+    return f"{', '.join(names)} (rascunho {item_id})"
+
+
 #: Chaves que só o servidor define num pedido REST.
 _RESERVED_WS_PARAMS = frozenset({"wstoken", "wsfunction", "moodlewsrestformat"})
 
@@ -239,8 +297,12 @@ def _ws_call(
     wsfunction: str,
     params: dict[str, Any] | None = None,
     method: str = "POST",
+    for_model: bool = True,
 ) -> Any:
     """Chama uma função REST do Moodle com um URL e um token explícitos.
+
+    `for_model=False` é para respostas que só o utilizador vê (no pedido de
+    confirmação): não contam como conteúdo de terceiros lido pelo modelo.
 
     Raises:
         ValueError: Se `params` trouxer uma chave reservada (`wstoken`,
@@ -268,7 +330,7 @@ def _ws_call(
         response = transport.request(
             "POST", url, data=payload, timeout=30, retry=retry, allow_redirects=False
         )
-    if wsfunction not in confirm.TRUSTED_WSFUNCTIONS:
+    if for_model and wsfunction not in confirm.TRUSTED_WSFUNCTIONS:
         confirm.mark_untrusted_content_seen()
     # Redação de segredos e limpeza de conteúdo escondido no único ponto por
     # onde passam todas as respostas da API.
@@ -280,8 +342,9 @@ def _moodle_call(
     params: dict[str, Any] | None = None,
     method: str = "POST",
     instance: str = DEFAULT_INSTANCE,
+    for_model: bool = True,
 ) -> Any:
-    """Chama uma função REST do Moodle na instância indicada.
+    """Chama uma função REST do Moodle na instância indicada (`for_model`: ver `_ws_call`).
 
     Raises:
         MoodleAPIError: Se não houver token ou se o Moodle responder com uma
@@ -297,7 +360,7 @@ def _moodle_call(
             "notoken",
             f"A instância '{instance}' não tem token configurado. {_login_hint(base_url)}",
         )
-    result = _ws_call(base_url, token, wsfunction, params, method)
+    result = _ws_call(base_url, token, wsfunction, params, method, for_model)
     if isinstance(result, dict) and "exception" in result:
         raise _api_error(result, wsfunction, instance, base_url)
     return result
@@ -1678,9 +1741,9 @@ async def save_assignment_submission(
         else "Guardar o rascunho da submissão de um trabalho",
         {
             "Instância": instance,
-            "assign_id": assign_id,
+            "Trabalho": _describe_assignment(assign_id, instance),
+            "Ficheiros": _describe_draft(files_draft_item_id, instance),
             "Texto": online_text_html or "(nenhum)",
-            "Ficheiros (itemid do rascunho)": files_draft_item_id or "(nenhum)",
         },
     )
     params: dict[str, Any] = {"assignmentid": assign_id}
@@ -1735,7 +1798,12 @@ async def add_submission_comment(
     await confirm.require_confirmation(
         ctx,
         "Publicar um comentário numa submissão",
-        {"Instância": instance, "Trabalho (cmid)": cmid, "Item": item_id, "Comentário": content},
+        {
+            "Instância": instance,
+            "Trabalho": _describe_assignment(cmid, instance, key="cmid"),
+            "Item": item_id,
+            "Comentário": content,
+        },
     )
     return _moodle_call(
         "core_comment_add_comments",
@@ -1898,7 +1966,7 @@ async def reply_to_forum_post(
             "Em resposta ao post": post_id,
             "Assunto": subject,
             "Mensagem": message_html,
-            "Anexos (itemid)": attachments_draft_itemid or "(nenhum)",
+            "Anexos": _describe_draft(attachments_draft_itemid, instance),
         },
     )
     params: dict[str, Any] = {
@@ -1944,7 +2012,7 @@ async def create_forum_discussion(
             "Grupo": "todos" if group_id == -1 else group_id,
             "Assunto": subject,
             "Mensagem": message_html,
-            "Anexos (itemid)": attachments_draft_itemid or "(nenhum)",
+            "Anexos": _describe_draft(attachments_draft_itemid, instance),
         },
     )
     params: dict[str, Any] = {

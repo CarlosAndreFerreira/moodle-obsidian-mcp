@@ -84,13 +84,13 @@ sequenceDiagram
 | `send_instant_message` | Envia uma mensagem privada | Nome do destinatário e texto |
 | `reply_to_forum_post` | Responde num fórum, visível para a turma | ID do post, assunto e texto |
 | `create_forum_discussion` | Cria um tópico num fórum, visível para a turma | ID do fórum, grupo, assunto e texto |
-| `add_submission_comment` | Comenta uma submissão | IDs do trabalho e do item, e texto |
+| `add_submission_comment` | Comenta uma submissão | Nome do trabalho, ID do item e texto |
 | `upload_file_to_draft` | Envia um ficheiro do Vault para a tua área de rascunho | Nome do ficheiro |
-| `save_assignment_submission` | Guarda um rascunho ou entrega **em definitivo** | Se o título diz `ENTREGAR DEFINITIVAMENTE` |
+| `save_assignment_submission` | Guarda um rascunho ou entrega **em definitivo** | Nomes do trabalho, da disciplina e dos ficheiros, e se o título diz `ENTREGAR DEFINITIVAMENTE` |
 | `toggle_activity_completion` | Marca ou desmarca uma atividade como concluída | ID da atividade |
 
 > [!WARNING]
-> Ao entregar um trabalho, a confirmação mostra números de ID, e não os nomes do trabalho e dos ficheiros. Guarda primeiro um rascunho, confirma-o no site do Moodle e entrega-o lá.
+> Uma entrega definitiva não se desfaz. Recusa se um nome estiver errado ou aparecer com `⚠️`, sinal de que o servidor não o conseguiu confirmar. Até à versão 0.8.10 só aparecem números de ID: com essas, guarda um rascunho e entrega-o no site do Moodle.
 
 ## Modos de confirmação
 
