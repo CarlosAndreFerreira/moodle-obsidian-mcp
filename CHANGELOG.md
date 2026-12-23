@@ -4,7 +4,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/);
 o projeto segue [versionamento semântico](https://semver.org/lang/pt/) (antes da
 1.0, uma versão menor pode mudar comportamento).
 
-## [Por publicar]
+## [0.8.10] — 2026-12-23
 
 ### Corrigido
 - **`add_submission_comment` pedia o ID errado.** O parâmetro `context_id` pedia
@@ -464,6 +464,7 @@ Os pontos 2 a 6 do reporte privado sobre a 0.8.2 (o ponto 1 foi corrigido na
 - `set_moodle_token` valida antes de gravar e não muda o URL de uma instância.
 - As ferramentas que gravam credenciais (`auth`) ficam desligadas por omissão.
 
+[0.8.10]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.9...v0.8.10
 [0.8.9]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.8...v0.8.9
 [0.8.8]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/CarlosAndreFerreira/moodle-obsidian-mcp/compare/v0.8.6...v0.8.7
