@@ -515,7 +515,7 @@ wheels = [
 
 [[package]]
 name = "moodle-obsidian-mcp"
-version = "0.8.10"
+version = "0.8.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -524,21 +524,21 @@ dependencies = [
     { name = "platformdirs" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/54/ee/dfb2744dd17c239d89d55357728f1787e8df57734a8d8b691bf05c344980/moodle_obsidian_mcp-0.8.10.tar.gz", hash = "sha256:b60a5afc39a13d91e405e10dff29b5bd685974c4680f75dc95482bea94a42646", size = 151928, upload-time = "2026-12-23T09:21:31.136Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/12/d3ec37f324150ff309843d35140b8cdb740a0daeba3a1e3851bc1d7cf8b8/moodle_obsidian_mcp-0.8.11.tar.gz", hash = "sha256:48d6d495dce67e44c8d3ed899bb7bd3e43c2890847bbf4035a17b419d5222116", size = 155660, upload-time = "2026-12-23T23:18:56.889Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/f4/71eee7f918131e35ef01009225982d153bc2823a37459f6dec39aa7cce31/moodle_obsidian_mcp-0.8.10-py3-none-any.whl", hash = "sha256:022bdf77b6ed428cdcb14352a2a9eb4857bd77062e4266ce5d372e627ad430ab", size = 102863, upload-time = "2026-12-23T09:21:30.044Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/aa/b4e6c0fd6e709a5a7a42fe27cd165a2d817f7080f373f5ba84134009acce/moodle_obsidian_mcp-0.8.11-py3-none-any.whl", hash = "sha256:3695f8d42b78a88d985cda332c0a8e7d8c69da2197e3faec6c58d3f31ea926b8", size = 104060, upload-time = "2026-12-23T23:18:55.666Z" },
 ]
 
 [[package]]
 name = "moodle-obsidian-plugin"
-version = "0.8.10"
+version = "0.8.11"
 source = { virtual = "." }
 dependencies = [
     { name = "moodle-obsidian-mcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "moodle-obsidian-mcp", specifier = "==0.8.10" }]
+requires-dist = [{ name = "moodle-obsidian-mcp", specifier = "==0.8.11" }]
 
 [[package]]
 name = "platformdirs"
